@@ -22,7 +22,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".helper.TambahData"
+            android:name=".TambahData"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
