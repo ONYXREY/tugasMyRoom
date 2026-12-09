@@ -45,6 +45,33 @@ class MainActivity : AppCompatActivity() {
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
         }
+        adapterN.setOnItemClickCallback(object : adapterNote.OnItemClickCallback {
+            override fun delData(note: Note) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    DB.noteDao().delete(note)
+                    val dataTerbaru = DB.noteDao().selectAll()
+                    Log.d("data ROOM", dataTerbaru.toString())
+                    withContext(Dispatchers.Main) {
+                        arNote.clear()
+                        arNote.addAll(dataTerbaru)
+                        adapterN.isiData(arNote)
+                    }
+                }
+            }
+        })
+
+        binding.etSearch.doOnTextChanged { text, _, _, _ ->
+            val filter = text?.toString().orEmpty().trim()
+            val hasilFilter = if (filter.isEmpty()) {
+                arNote
+            } else {
+                arNote.filter { item ->
+                    item.judul.orEmpty().contains(other = filter, ignoreCase = true) ||
+                            item.deskripsi.orEmpty().contains(other = filter, ignoreCase = true)
+                }
+            }
+            adapterN.isiData(hasilFilter)
+        }
 
         adapterN.setOnItemClickCallback(object : adapterNote.OnItemClickCallback {
             override fun delData(note: Note) {
